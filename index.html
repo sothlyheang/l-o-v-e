@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>sl nh ot??</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fce4ec;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    .container {
+      position: relative;
+      width: 360px;
+      padding: 20px;
+      border-radius: 14px;
+      background: rgb(255, 17, 68);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Gif */
+    .container img {
+      width: 280px;     
+      max-width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .text {
+      color: #fff;
+      font-size: 1.15rem;
+      text-align: center;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    /* Buttons row (Yes stays here) */
+    .buttons {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.55rem 1.4rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btnPrimary {
+      background: rgb(255, 0, 255);
+      color: #fff;
+    }
+    .btnSecondary {
+      position: absolute;           
+      background: rgb(255, 134, 134);
+      color: #fff;
+      padding: 0.45rem 0.9rem;
+      transition: left 0.35s ease, top 0.35s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    @media (max-width: 360px) {
+      .container { width: calc(100% - 24px); padding: 12px; }
+      .container img { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <section class="container">
+    <img src="https://i.postimg.cc/8C6Pspvf/valentine-s-day-valentines.gif" alt="Valentine GIF">
+    <h2 class="text">Do you love me??🥺❤️</h2>
+    <div class="buttons">
+      <button class="btn btnPrimary">Yes!</button>
+    </div>
+    <button class="btn btnSecondary">No!</button>
+  </section>
+
+  <script>
+    const btnYes = document.querySelector('.btnPrimary');
+    const btnNo = document.querySelector('.btnSecondary');
+    const container = document.querySelector('.container');
+    const textEl = document.querySelector('.text');
+
+    function placeNoButtonInitial() {
+      const contRect = container.getBoundingClientRect();
+      const yesRect = btnYes.getBoundingClientRect();
+
+      let left = (yesRect.right - contRect.left) + 8; 
+      let top = (yesRect.top - contRect.top);         
+
+      left = Math.min(Math.max(8, left), container.clientWidth - btnNo.offsetWidth - 8);
+      top  = Math.min(Math.max(8, top),  container.clientHeight - btnNo.offsetHeight - 8);
+
+      btnNo.style.left = left + 'px';
+      btnNo.style.top  = top + 'px';
+    }
+    function randomPositionInsideContainer() {
+      const maxX = container.clientWidth - btnNo.offsetWidth - 8;
+      const maxY = container.clientHeight - btnNo.offsetHeight - 8;
+      const x = Math.floor(Math.random() * (Math.max(1, maxX) + 1)) + 8; 
+      const y = Math.floor(Math.random() * (Math.max(1, maxY) + 1)) + 8;
+      return { x, y };
+    }
+
+    function isTooCloseToYes(x, y) {
+      const contRect = container.getBoundingClientRect();
+      const yesRect = btnYes.getBoundingClientRect();
+
+      const yesCx = (yesRect.left - contRect.left) + yesRect.width / 2;
+      const yesCy = (yesRect.top  - contRect.top)  + yesRect.height / 2;
+
+      const noCx = x + btnNo.offsetWidth / 2;
+      const noCy = y + btnNo.offsetHeight / 2;
+
+      const dx = noCx - yesCx;
+      const dy = noCy - yesCy;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      const threshold = Math.max(yesRect.width, btnNo.offsetWidth) * 0.9;
+      return distance < threshold;
+    }
+
+    function moveNoButtonRandomly() {
+      let attempts = 0;
+      let pos;
+      do {
+        pos = randomPositionInsideContainer();
+        attempts++;
+      } while (isTooCloseToYes(pos.x, pos.y) && attempts < 40);
+
+      btnNo.style.left = pos.x + 'px';
+      btnNo.style.top  = pos.y + 'px';
+    }
+
+    btnYes.addEventListener('click', () => {
+      textEl.innerText = "តោះ! ស្អែករៀបការម៉ងហូវអញ្ចឹង🥰😍";
+    });
+    btnNo.addEventListener('mouseover', (e) => {
+      moveNoButtonRandomly();
+    });
+
+    window.addEventListener('load', () => {
+      setTimeout(placeNoButtonInitial, 50);
+    });
+    window.addEventListener('resize', () => {
+      setTimeout(placeNoButtonInitial, 50);
+    });
+  </script>
+</body>
+</html>
